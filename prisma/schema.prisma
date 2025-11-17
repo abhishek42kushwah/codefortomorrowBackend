@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String
+  services  Service[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+enum ServiceType {
+  NORMAL
+  VIP
+}
+
+model Service {
+  id         Int           @id @default(autoincrement())
+  category   Category      @relation(fields: [categoryId], references: [id])
+  categoryId Int
+  name       String
+  type       ServiceType
+  priceOptions PriceOption[]
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+}
+
+enum PriceType {
+  HOURLY
+  WEEKLY
+  MONTHLY
+}
+
+model PriceOption {
+  id        Int       @id @default(autoincrement())
+  service   Service   @relation(fields: [serviceId], references: [id])
+  serviceId Int
+  duration  String
+  price     Float
+  type      PriceType
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
